@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Atendwa\Whitelist\Filament\Resources;
 
 use Atendwa\Whitelist\Enums\EntryAction;
+use Atendwa\Whitelist\Filament\Concerns\HasWhitelistNavigation;
 use Atendwa\Whitelist\Filament\Resources\IpAddressWhitelistResource\Pages\ManageIpAddressWhitelists;
 use Atendwa\Whitelist\Models\IpAddressWhitelist;
 use Atendwa\Whitelist\Rules\ValidAddressPattern;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Clusters\Cluster;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
@@ -25,6 +25,8 @@ use Override;
 
 final class IpAddressWhitelistResource extends Resource
 {
+    use HasWhitelistNavigation;
+
     protected static ?string $model = IpAddressWhitelist::class;
 
     protected static ?string $modelLabel = 'whitelist entry';
@@ -36,28 +38,6 @@ final class IpAddressWhitelistResource extends Resource
     protected static ?string $slug = 'whitelist';
 
     protected static bool $isScopedToTenant = false;
-
-    #[Override]
-    public static function getCluster(): ?string
-    {
-        $cluster = config('whitelist.resource.cluster');
-
-        return is_string($cluster) && is_subclass_of($cluster, Cluster::class) ? $cluster : null;
-    }
-
-    #[Override]
-    public static function getNavigationGroup(): ?string
-    {
-        $group = config('whitelist.resource.group');
-
-        return is_string($group) ? $group : null;
-    }
-
-    #[Override]
-    public static function getNavigationSort(): int
-    {
-        return config()->integer('whitelist.resource.sort');
-    }
 
     #[Override]
     public static function getNavigationIcon(): string

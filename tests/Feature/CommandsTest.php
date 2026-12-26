@@ -71,16 +71,16 @@ it('lets you choose the entry to remove', function (): void {
     IpAddressWhitelist::query()->create(['ip_addresses' => ['10.0.0.2']]);
 
     $this->artisan('whitelist:remove')
-        ->expectsQuestion('Which entry should be removed?', (string) $entry->id)
+        ->expectsQuestion('Which one should be removed?', (string) $entry->id)
         ->assertSuccessful();
 
     expect(IpAddressWhitelist::query()->sole()->ip_addresses)->toBe(['10.0.0.2']);
 });
 
 it('says when there is nothing to remove', function (): void {
-    $this->artisan('whitelist:remove', ['id' => '9'])->expectsOutputToContain('There are no entries.')->assertSuccessful();
+    $this->artisan('whitelist:remove', ['id' => '9'])->expectsOutputToContain('There is nothing to remove.')->assertSuccessful();
 
     IpAddressWhitelist::query()->create(['ip_addresses' => ['10.0.0.1']]);
 
-    $this->artisan('whitelist:remove', ['id' => '999'])->expectsOutputToContain('There is no such entry.')->assertFailed();
+    $this->artisan('whitelist:remove', ['id' => '999'])->expectsOutputToContain('There is nothing with that ID.')->assertFailed();
 });

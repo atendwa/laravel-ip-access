@@ -12,7 +12,7 @@ arch('env() is only read in config files')->expect('env')->not->toBeUsedIn('Aten
 
 arch('strict types everywhere')->expect('Atendwa\Whitelist')->toUseStrictTypes();
 
-foreach (['Whitelist', 'Support', 'Rules', 'Models', 'Http', 'Console', 'Policies', 'Providers', 'Concerns'] as $name) {
+foreach (['Whitelist', 'Actions', 'Support', 'Rules', 'Models', 'Http', 'Console', 'Policies', 'Providers', 'Concerns'] as $name) {
     arch("{$name} works without Filament")->expect("Atendwa\\Whitelist\\{$name}")->not->toUse('Filament');
 }
 

@@ -22,6 +22,7 @@ The tests run on Laravel 13 with PHP 8.4, and on Laravel 12 with PHP 8.3. Pest 5
 ## Where to continue
 
 - Denied requests are not recorded anywhere. An event would let an application log them.
+- `whitelist:check` answers for addresses only. It cannot say whether a browser is trusted.
 - The neighbour table is only read for IPv4.
 
 A safe first task: a new group beside `private` and `loopback`, with examples in `tests/Unit/AddressPatternTest.php`.

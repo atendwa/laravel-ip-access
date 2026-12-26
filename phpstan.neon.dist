@@ -12,6 +12,7 @@ parameters:
         - tests
         - config
         - database
+        - routes
     configDirectories:
         - config
     tmpDir: build/phpstan

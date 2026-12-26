@@ -5,7 +5,9 @@ declare(strict_types=1);
 use Atendwa\Whitelist\Enums\EntryAction;
 use Atendwa\Whitelist\Filament\Resources\IpAddressWhitelistResource;
 use Atendwa\Whitelist\Filament\Resources\IpAddressWhitelistResource\Pages\ManageIpAddressWhitelists;
+use Atendwa\Whitelist\Filament\Resources\TrustedDeviceResource\Pages\ManageTrustedDevices;
 use Atendwa\Whitelist\Models\IpAddressWhitelist;
+use Atendwa\Whitelist\Models\TrustedDevice;
 use Atendwa\Whitelist\Tests\Fixtures\OfficeCluster;
 use Atendwa\Whitelist\Tests\Fixtures\User;
 use Filament\Actions\CreateAction;
@@ -113,4 +115,27 @@ it('takes its place in the navigation from the config', function (): void {
     expect(IpAddressWhitelistResource::getCluster())->toBe(OfficeCluster::class)
         ->and(IpAddressWhitelistResource::getNavigationGroup())->toBe('Security')
         ->and(IpAddressWhitelistResource::getNavigationSort())->toBe(5);
+});
+
+it('gives a link for a new device and stops trusting it', function (): void {
+    Livewire::test(ManageTrustedDevices::class)->assertForbidden();
+
+    Gate::define('ViewAny:TrustedDevice', fn (): bool => true);
+    Livewire::test(ManageTrustedDevices::class)->assertActionHidden('trust');
+
+    Gate::define('Create:TrustedDevice', fn (): bool => true);
+    Gate::define('Delete:TrustedDevice', fn (): bool => true);
+
+    $page = Livewire::test(ManageTrustedDevices::class)
+        ->callAction('trust', ['label' => 'Ann, laptop'])
+        ->assertHasNoFormErrors()
+        ->assertNotified();
+
+    $device = TrustedDevice::query()->sole();
+
+    $page->assertCanSeeTableRecords([$device])
+        ->assertSee('Waiting')
+        ->callAction(TestAction::make(DeleteAction::class)->table($device));
+
+    expect(TrustedDevice::query()->count())->toBe(0);
 });

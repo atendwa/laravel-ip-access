@@ -7,7 +7,11 @@ namespace Atendwa\Whitelist\Providers;
 use Atendwa\Whitelist\Console\Commands\AddEntryCommand;
 use Atendwa\Whitelist\Console\Commands\CheckAddressCommand;
 use Atendwa\Whitelist\Console\Commands\RemoveEntryCommand;
+use Atendwa\Whitelist\Console\Commands\TrustDeviceCommand;
+use Atendwa\Whitelist\Console\Commands\UntrustDeviceCommand;
 use Atendwa\Whitelist\Http\Middleware\AllowWhitelistedIps;
+use Atendwa\Whitelist\Support\DeviceCookie;
+use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
@@ -29,7 +33,17 @@ class WhitelistServiceProvider extends ServiceProvider
 
         when(config('whitelist.database'), fn () => $this->loadMigrationsFrom(__DIR__ . '/../../database/migrations'));
 
+        when(DeviceCookie::isEnabled(), $this->registerDevices(...));
+
         when($this->app->runningInConsole(), $this->registerForConsole(...));
+    }
+
+    private function registerDevices(): void
+    {
+        EncryptCookies::except(DeviceCookie::NAME);
+
+        $this->loadViewsFrom(__DIR__ . '/../../resources/views', 'whitelist');
+        $this->loadRoutesFrom(__DIR__ . '/../../routes/whitelist.php');
     }
 
     private function registerForConsole(): void
@@ -45,6 +59,8 @@ class WhitelistServiceProvider extends ServiceProvider
         $this->commands([
             CheckAddressCommand::class,
             RemoveEntryCommand::class,
+            UntrustDeviceCommand::class,
+            TrustDeviceCommand::class,
             AddEntryCommand::class,
         ]);
     }

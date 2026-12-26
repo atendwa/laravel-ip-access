@@ -9,13 +9,14 @@ use Atendwa\Whitelist\Exceptions\InvalidAddressPattern;
 use Atendwa\Whitelist\Models\IpAddressWhitelist;
 use Atendwa\Whitelist\Support\AddressPattern;
 use Atendwa\Whitelist\Support\Decision;
+use Atendwa\Whitelist\Support\DeviceCookie;
 use Atendwa\Whitelist\Support\MacAddressResolver;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 
 final readonly class Whitelist
 {
-    public function __construct(private MacAddressResolver $devices) {}
+    public function __construct(private MacAddressResolver $macAddresses, private DeviceCookie $deviceCookie) {}
 
     /**
      * @param  array<array-key, string>  $only
@@ -24,11 +25,17 @@ final readonly class Whitelist
      */
     public function allows(Request $request, array $only = []): bool
     {
-        if (! config('whitelist.enabled') || $request->is(config()->array('whitelist.except'))) {
+        if ($this->isOpen($request)) {
             return true;
         }
 
-        return $this->decide((string) $request->ip(), $this->userId($request), $only)->isAllowed;
+        $decision = $this->decide((string) $request->ip(), $this->userId($request), $only);
+
+        if ($decision->isAllowed || $decision->isBlocked() || filled($only)) {
+            return $decision->isAllowed;
+        }
+
+        return $this->deviceCookie->isTrusted($request);
     }
 
     /**
@@ -50,6 +57,13 @@ final readonly class Whitelist
         $allowedBy = $this->firstMatch($allowed, $ip);
 
         return new Decision(filled($allowedBy), $allowedBy);
+    }
+
+    private function isOpen(Request $request): bool
+    {
+        return ! config('whitelist.enabled')
+            || $request->is(config()->array('whitelist.except'))
+            || (DeviceCookie::isEnabled() && $request->is(DeviceCookie::PATH . '/*'));
     }
 
     private function userId(Request $request): int|string|null
@@ -102,7 +116,7 @@ final readonly class Whitelist
     {
         return $patterns
             ->map(fn (mixed $value): AddressPattern => new AddressPattern(is_string($value) ? $value : ''))
-            ->first(fn (AddressPattern $pattern): bool => $pattern->matches($ip, $this->devices))
+            ->first(fn (AddressPattern $pattern): bool => $pattern->matches($ip, $this->macAddresses))
             ?->value;
     }
 }

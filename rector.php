@@ -6,6 +6,6 @@ use Rector\Config\RectorConfig;
 
 return RectorConfig::configure()
     ->withPreparedSets(deadCode: true, codeQuality: true, typeDeclarations: true)
-    ->withPaths([__DIR__ . '/src', __DIR__ . '/tests', __DIR__ . '/config', __DIR__ . '/database'])
+    ->withPaths([__DIR__ . '/src', __DIR__ . '/tests', __DIR__ . '/config', __DIR__ . '/database', __DIR__ . '/routes'])
     ->withImportNames()
     ->withPhpSets();

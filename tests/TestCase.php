@@ -79,6 +79,7 @@ abstract class TestCase extends Orchestra
         config()->set('app.key', 'base64:' . base64_encode(str_repeat('k', 32)));
         config()->set('auth.providers.users.model', User::class);
         config()->set('database.default', 'testing');
+        config()->set('whitelist.devices.enabled', true);
     }
 
     #[Override]
