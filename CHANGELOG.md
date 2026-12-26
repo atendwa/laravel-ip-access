@@ -2,7 +2,7 @@
 
 All notable changes to `atendwa/whitelist` are documented here, in the form of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [2.0.0] - 2026-12-26
 
 ### Added
 
@@ -45,4 +45,4 @@ All notable changes to `atendwa/whitelist` are documented here, in the form of [
 
 - First release.
 
-[Unreleased]: https://github.com/atendwa/whitelist/compare/1.0.0...develop
+[2.0.0]: https://github.com/atendwa/whitelist/compare/1.0.0...v2.0.0
