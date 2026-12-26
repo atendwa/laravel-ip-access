@@ -18,7 +18,8 @@ error, not something to skip.
 | How a browser becomes trusted | [TrustDevice](src/Actions/TrustDevice.php#TrustDevice) and [DeviceCookie](src/Support/DeviceCookie.php#DeviceCookie) |
 | The answer to a denied request | [AllowWhitelistedIps](src/Http/Middleware/AllowWhitelistedIps.php#AllowWhitelistedIps) |
 | The table | [IpAddressWhitelist](src/Models/IpAddressWhitelist.php#IpAddressWhitelist) and `database/migrations` |
-| The Filament screen | [IpAddressWhitelistResource](src/Filament/Resources/IpAddressWhitelistResource.php#IpAddressWhitelistResource) |
+| The Filament screens | [IpAddressWhitelistResource](src/Filament/Resources/IpAddressWhitelistResource.php#IpAddressWhitelistResource) and [TrustedDeviceResource](src/Filament/Resources/TrustedDeviceResource.php#TrustedDeviceResource) |
+| Where those screens appear | [WhitelistPlugin](src/WhitelistPlugin.php#WhitelistPlugin) and [HasWhitelistNavigation](src/Filament/Concerns/HasWhitelistNavigation.php#HasWhitelistNavigation) |
 
 ## Words
 

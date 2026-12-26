@@ -2,16 +2,19 @@
 
 [![PHP](https://img.shields.io/packagist/dependency-v/atendwa/whitelist/php?label=php&color=777BB4)](https://packagist.org/packages/atendwa/whitelist)
 [![Laravel](https://img.shields.io/packagist/dependency-v/atendwa/whitelist/illuminate%2Fsupport?label=laravel&color=FF2D20)](https://packagist.org/packages/atendwa/whitelist)
+[![Filament](https://img.shields.io/badge/filament-%5E5%20(optional)-FDAE4B)](https://filamentphp.com)
 [![Release](https://img.shields.io/packagist/v/atendwa/whitelist?label=release&color=007EC6)](https://packagist.org/packages/atendwa/whitelist)
+[![License](https://img.shields.io/packagist/l/atendwa/whitelist?label=license&color=97CA00)](https://github.com/atendwa/whitelist/blob/develop/LICENSE.md)
 [![Tests](https://github.com/atendwa/whitelist/actions/workflows/tests.yml/badge.svg?branch=develop)](https://github.com/atendwa/whitelist/actions/workflows/tests.yml)
 [![Quality](https://github.com/atendwa/whitelist/actions/workflows/quality.yml/badge.svg?branch=develop)](https://github.com/atendwa/whitelist/actions/workflows/quality.yml)
 
-Lets only approved IP addresses, networks and browsers reach a Laravel application, or single routes of it. Made for internal
-tools.
+Lets only approved IP addresses, networks and browsers reach a Laravel application, or single routes of it. With optional Filament
+screens.
 
 ## Requirements
 
-- PHP 8.3, Laravel 12.20 or 13
+- PHP 8.3 or newer
+- Laravel 12.20 or newer, or 13
 - Filament 5, only for the management screens
 
 ## Installation
@@ -148,7 +151,7 @@ WhitelistPlugin::make()
     ->cluster(Settings::class)
     ->navigationGroup('Security')
     ->navigationSort(20)
-    ->navigationLabel('Trusted browsers', for: TrustedDeviceResource::class)
+    ->navigationLabel('Trusted browsers', for: TrustedDeviceResource::class);
 ```
 
 | Method | Config key | Without `for`, it sets |

@@ -1,6 +1,6 @@
 {
     "name": "atendwa/whitelist",
-    "description": "Restrict a Laravel application or single routes to approved IP addresses, subnets, ranges and devices, with an optional Filament screen.",
+    "description": "Lets only approved IP addresses, networks and browsers reach a Laravel application, or single routes of it. With optional Filament screens.",
     "type": "library",
     "keywords": [
         "laravel",
