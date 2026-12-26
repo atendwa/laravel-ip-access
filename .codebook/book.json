@@ -1,7 +1,9 @@
 {
-  "title": "Whitelist documentation",
+  "title": "Whitelist",
   "slug": "whitelist",
   "mode": "documentation",
+  "type": "package",
+  "public": true,
   "summary": "How a request is allowed or denied, and what to know before you change that.",
   "color": "teal",
   "source": ["src", "config", "database", "tests", "composer.json", "README.md"],
