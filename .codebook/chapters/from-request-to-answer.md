@@ -10,6 +10,7 @@ step: src/Http/Middleware/AllowWhitelistedIps.php#AllowWhitelistedIps.handle | T
 step: src/Whitelist.php#Whitelist.allows | Everyone gets in when it is off, or when the path is in `except`
 step: src/Whitelist.php#Whitelist.decide | Blocks first, then what is allowed
 step: src/Support/AddressPattern.php#AddressPattern.matches | Each pattern is compared with the address
+step: src/Support/DeviceCookie.php#DeviceCookie.isTrusted | Only when no address decided it: does the browser have a cookie?
 ```
 
 ## A block always wins
@@ -27,7 +28,8 @@ a decision must not make its own.
 
 ## The database is asked once
 
-Each request that is checked runs one query, for the entries that have not expired and belong to everyone or to this user. There is no cache:
+Each request that is checked runs one query, for the entries that have not expired and belong to everyone or to this user. A second one follows only
+when no entry decides and the browser sent a cookie. There is no cache:
 a removed entry stops at the next request, and nothing has to be cleared. If that query ever costs too much, a cache must respect
 `expires_at`.
 

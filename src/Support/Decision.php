@@ -8,6 +8,11 @@ final readonly class Decision
 {
     public function __construct(public bool $isAllowed, public ?string $pattern = null) {}
 
+    public function isBlocked(): bool
+    {
+        return ! $this->isAllowed && filled($this->pattern);
+    }
+
     public function reason(): string
     {
         return match (true) {

@@ -9,9 +9,10 @@ All notable changes to `atendwa/whitelist` are documented here, in the form of [
 - Subnets, ranges, wildcards such as `10.0.*.*`, the groups `private` and `loopback`, IPv6 and, within limits, MAC addresses.
 - Entries for everyone, and lists in the environment or config file. Version 1 only knew entries of a signed-in user.
 - Entries can have a label and a time at which they stop.
+- Trusted browsers: a link that works once lets one browser in from any network. Off until `WHITELIST_DEVICES=true`.
 - `whitelisted:10.0.0.0/8` gives one route its own addresses.
 - Settings to turn it off, leave out paths, work without a table, and choose the answer to a denied request.
-- Commands `whitelist:add`, `whitelist:check` and `whitelist:remove`.
+- Commands `whitelist:add`, `whitelist:check`, `whitelist:remove`, `whitelist:trust` and `whitelist:untrust`.
 
 ### Changed
 

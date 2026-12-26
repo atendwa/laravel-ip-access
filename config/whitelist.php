@@ -17,6 +17,12 @@ return [
 
     'block' => $addresses(env('WHITELIST_BLOCK')),
 
+    'devices' => [
+        'enabled' => env('WHITELIST_DEVICES', false),
+        'link_minutes' => 15,
+        'days' => 365,
+    ],
+
     'except' => [],
 
     'status' => 403,

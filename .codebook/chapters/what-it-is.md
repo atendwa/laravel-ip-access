@@ -15,6 +15,7 @@ error, not something to skip.
 | Who gets in, and which entry wins | [Whitelist](src/Whitelist.php#Whitelist) |
 | What can be written as an address | [AddressPattern](src/Support/AddressPattern.php#AddressPattern) |
 | How a device is recognised | [MacAddressResolver](src/Support/MacAddressResolver.php#MacAddressResolver) |
+| How a browser becomes trusted | [TrustDevice](src/Actions/TrustDevice.php#TrustDevice) and [DeviceCookie](src/Support/DeviceCookie.php#DeviceCookie) |
 | The answer to a denied request | [AllowWhitelistedIps](src/Http/Middleware/AllowWhitelistedIps.php#AllowWhitelistedIps) |
 | The table | [IpAddressWhitelist](src/Models/IpAddressWhitelist.php#IpAddressWhitelist) and `database/migrations` |
 | The Filament screen | [IpAddressWhitelistResource](src/Filament/Resources/IpAddressWhitelistResource.php#IpAddressWhitelistResource) |
@@ -44,7 +45,7 @@ illuminate/support: Fixes which versions of Laravel work. 12.20 is the lowest tr
 laravel/prompts: The list that `whitelist:remove` shows.
 illuminate/console: The commands.
 illuminate/database: The table and its migrations.
-illuminate/http: The request, and through it Symfony's `IpUtils`, which compares subnets.
+illuminate/http: The request and the page that trusts a browser, and through it Symfony's `IpUtils`, which compares subnets.
 ```
 
 ```list

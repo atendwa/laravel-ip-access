@@ -21,12 +21,22 @@
   },
   "traps": {
     "src/Providers/WhitelistServiceProvider.php#WhitelistServiceProvider.boot": {
-      "hash": "4e355cd0e7515ca8",
-      "code": "    public function boot(Router $router): void\n    {\n        $router->aliasMiddleware('whitelisted', AllowWhitelistedIps::class);\n\n        when(class_exists(Livewire::class), fn () => Livewire::addPersistentMiddleware([AllowWhitelistedIps::class]));\n\n        when(config('whitelist.database'), fn () => $this->loadMigrationsFrom(__DIR__ . '/../../database/migrations'));\n\n        when($this->app->runningInConsole(), $this->registerForConsole(...));\n    }"
+      "hash": "95fed18785670d1d",
+      "code": "    public function boot(Router $router): void\n    {\n        $router->aliasMiddleware('whitelisted', AllowWhitelistedIps::class);\n\n        when(class_exists(Livewire::class), fn () => Livewire::addPersistentMiddleware([AllowWhitelistedIps::class]));\n\n        when(config('whitelist.database'), fn () => $this->loadMigrationsFrom(__DIR__ . '/../../database/migrations'));\n\n        when(DeviceCookie::isEnabled(), $this->registerDevices(...));\n\n        when($this->app->runningInConsole(), $this->registerForConsole(...));\n    }"
     },
     "src/Whitelist.php#Whitelist.userId": {
       "hash": "d762b1fc109dae14",
       "code": "    private function userId(Request $request): int|string|null\n    {\n        $user = $request->user();\n        $model = config('auth.providers.users.model');\n\n        if (! is_string($model) || ! $user instanceof $model) {\n            return null;\n        }\n\n        $id = $user->getAuthIdentifier();\n\n        return is_int($id) || is_string($id) ? $id : null;\n    }"
+    }
+  },
+  "trusted-browsers": {
+    "src/Actions/TrustDevice.php#TrustDevice.execute": {
+      "hash": "c8989077c1db0e15",
+      "code": "    public function execute(string $link): ?string\n    {\n        $token = Str::random(64);\n\n        $trusted = TrustedDevice::query()->withLink($link)->update([\n            'expires_at' => now()->addDays(config()->integer('whitelist.devices.days')),\n            'token_hash' => TrustedDevice::hash($token),\n            'link_expires_at' => null,\n            'link_hash' => null,\n        ]);\n\n        return $trusted === 1 ? $token : null;\n    }"
+    },
+    "src/Whitelist.php#Whitelist.isOpen": {
+      "hash": "de516a0f34fd1200",
+      "code": "    private function isOpen(Request $request): bool\n    {\n        return ! config('whitelist.enabled')\n            || $request->is(config()->array('whitelist.except'))\n            || (DeviceCookie::isEnabled() && $request->is(DeviceCookie::PATH . '/*'));\n    }"
     }
   }
 }
