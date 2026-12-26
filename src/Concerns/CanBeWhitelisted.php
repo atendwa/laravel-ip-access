@@ -14,6 +14,6 @@ trait CanBeWhitelisted
      */
     public function ips(): HasMany
     {
-        return $this->hasMany(IpAddressWhitelist::class);
+        return $this->hasMany(IpAddressWhitelist::class, 'user_id');
     }
 }

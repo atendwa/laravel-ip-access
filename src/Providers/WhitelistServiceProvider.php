@@ -4,35 +4,48 @@ declare(strict_types=1);
 
 namespace Atendwa\Whitelist\Providers;
 
-use Atendwa\Whitelist\Console\Commands\InstallWhitelist;
+use Atendwa\Whitelist\Console\Commands\AddEntryCommand;
+use Atendwa\Whitelist\Console\Commands\CheckAddressCommand;
+use Atendwa\Whitelist\Console\Commands\RemoveEntryCommand;
 use Atendwa\Whitelist\Http\Middleware\AllowWhitelistedIps;
-use Atendwa\Whitelist\Models\IpAddressWhitelist;
-use Atendwa\Whitelist\Policies\IpAddressWhitelistPolicy;
-use Atendwa\Whitelist\Whitelist;
-use Illuminate\Foundation\AliasLoader;
-use Illuminate\Support\Facades\Gate;
+use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
+use Override;
 
 class WhitelistServiceProvider extends ServiceProvider
 {
+    #[Override]
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__ . '/../../config/whitelist.php', 'whitelist');
-        $this->app->singleton('whitelist', fn (): Whitelist => new Whitelist);
-
-        AliasLoader::getInstance()->alias('whitelisted', AllowWhitelistedIps::class);
-        Gate::policy(IpAddressWhitelist::class, IpAddressWhitelistPolicy::class);
     }
 
-    public function boot(): void
+    public function boot(Router $router): void
     {
-        $this->loadMigrationsFrom(__DIR__ . '/../../database/migrations');
+        $router->aliasMiddleware('whitelisted', AllowWhitelistedIps::class);
 
-        if ($this->app->runningInConsole()) {
-            $this->publishes([__DIR__ . '/../../database/migrations' => database_path('migrations')], 'migrations');
-            $this->publishes([__DIR__ . '/../../config/whitelist.php' => config_path('whitelist.php')], 'config');
+        when(class_exists(Livewire::class), fn () => Livewire::addPersistentMiddleware([AllowWhitelistedIps::class]));
 
-            $this->commands(InstallWhitelist::class);
-        }
+        when(config('whitelist.database'), fn () => $this->loadMigrationsFrom(__DIR__ . '/../../database/migrations'));
+
+        when($this->app->runningInConsole(), $this->registerForConsole(...));
+    }
+
+    private function registerForConsole(): void
+    {
+        $this->publishesMigrations([
+            __DIR__ . '/../../database/migrations' => $this->app->databasePath('migrations'),
+        ], 'whitelist-migrations');
+
+        $this->publishes([
+            __DIR__ . '/../../config/whitelist.php' => $this->app->configPath('whitelist.php'),
+        ], 'whitelist-config');
+
+        $this->commands([
+            CheckAddressCommand::class,
+            RemoveEntryCommand::class,
+            AddEntryCommand::class,
+        ]);
     }
 }

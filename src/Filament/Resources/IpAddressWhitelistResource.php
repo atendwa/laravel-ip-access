@@ -4,131 +4,144 @@ declare(strict_types=1);
 
 namespace Atendwa\Whitelist\Filament\Resources;
 
-use Atendwa\Filakit\Concerns\CustomizesFilamentResource;
-use Atendwa\Filakit\Resource;
-use Atendwa\Whitelist\Filament\Resources\IpAddressWhitelistResource\Pages\CreateIpAddressWhitelist;
-use Atendwa\Whitelist\Filament\Resources\IpAddressWhitelistResource\Pages\EditIpAddressWhitelist;
-use Atendwa\Whitelist\Filament\Resources\IpAddressWhitelistResource\Pages\ListIpAddressWhitelists;
-use Atendwa\Whitelist\Filament\Resources\IpAddressWhitelistResource\Pages\ViewIpAddressWhitelist;
+use Atendwa\Whitelist\Enums\EntryAction;
+use Atendwa\Whitelist\Filament\Resources\IpAddressWhitelistResource\Pages\ManageIpAddressWhitelists;
 use Atendwa\Whitelist\Models\IpAddressWhitelist;
+use Atendwa\Whitelist\Rules\ValidAddressPattern;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
 use Filament\Clusters\Cluster;
+use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\ToggleButtons;
-use Filament\Resources\Pages\PageRegistration;
-use Filament\Schemas\Components\Fieldset;
+use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Throwable;
+use Override;
 
-class IpAddressWhitelistResource extends Resource
+final class IpAddressWhitelistResource extends Resource
 {
-    use CustomizesFilamentResource;
+    protected static ?string $model = IpAddressWhitelist::class;
 
-    protected static ?string $defaultRecordTitleAttribute = null;
+    protected static ?string $modelLabel = 'whitelist entry';
 
+    protected static ?string $pluralModelLabel = 'whitelist entries';
+
+    protected static ?string $navigationLabel = 'Whitelist';
+
+    protected static ?string $slug = 'whitelist';
+
+    protected static bool $isScopedToTenant = false;
+
+    #[Override]
     public static function getCluster(): ?string
     {
-        try {
-            $cluster = app(asString(config('whitelist.resource.cluster')));
+        $cluster = config('whitelist.resource.cluster');
 
-            return match ($cluster instanceof Cluster) {
-                true => $cluster::class,
-                false => null,
-            };
-        } catch (Throwable) {
-            return null;
-        }
+        return is_string($cluster) && is_subclass_of($cluster, Cluster::class) ? $cluster : null;
     }
 
-    public static function getNavigationSort(): ?int
-    {
-        return asInteger(config('whitelist.resource.sort'));
-    }
-
+    #[Override]
     public static function getNavigationGroup(): ?string
     {
         $group = config('whitelist.resource.group');
 
-        return match (is_string($group)) {
-            true => $group,
-            false => null,
-        };
+        return is_string($group) ? $group : null;
     }
 
+    #[Override]
+    public static function getNavigationSort(): int
+    {
+        return config()->integer('whitelist.resource.sort');
+    }
+
+    #[Override]
     public static function getNavigationIcon(): string
     {
-        $icon = config('whitelist.resource.icon');
-
-        return match (is_string($icon)) {
-            true => $icon,
-            false => 'heroicon-o-rectangle-stack',
-        };
+        return config()->string('whitelist.resource.icon');
     }
 
-    public static function getActiveNavigationIcon(): string
-    {
-        $icon = config('whitelist.resource.active_icon');
-
-        return match (is_string($icon)) {
-            true => $icon,
-            false => self::getNavigationIcon(),
-        };
-    }
-
+    #[Override]
     public static function form(Schema $schema): Schema
     {
-        $required = boolval(config('whitelist.user.is_required'));
+        return $schema->columns(1)->components([
+            TextInput::make('label')->maxLength(255)->placeholder('Head office'),
 
-        return $schema->components([
-            Fieldset::make('')->columns()->schema([
-                Select::make('user_id')->searchable()->required($required)->nullable(! $required)
-                    ->relationship('user', asString(config('whitelist.user.title_attribute'))),
+            ToggleButtons::make('action')
+                ->options(self::actionValues(fn (EntryAction $action): string => $action->label()))
+                ->colors(self::actionValues(fn (EntryAction $action): string => $action->color()))
+                ->icons(self::actionValues(fn (EntryAction $action): string => $action->icon()))
+                ->helperText('A blocked address stays blocked, whatever else allows it.')
+                ->default(EntryAction::Allow->value)
+                ->required()
+                ->inline(),
 
-                ToggleButtons::make('action')->options(IpAddressWhitelist::ACTIONS)->inline()->required()
-                    ->icons(['whitelist' => 'heroicon-o-check', 'blacklist' => 'heroicon-o-no-symbol'])
-                    ->colors(['whitelist' => 'success', 'blacklist' => 'danger'])->default('whitelist'),
+            TagsInput::make('ip_addresses')
+                ->helperText('Such as 10.0.0.7, 10.0.0.0/8, 10.0.*.*, 10.0.0.1-10.0.0.50 or private.')
+                ->nestedRecursiveRules([new ValidAddressPattern])
+                ->label('Addresses')
+                ->required(),
 
-                TagsInput::make('ip_addresses')->required()->rules(['required', 'array'])
-                    ->nestedRecursiveRules(['string', 'required', 'ip'])->columnSpanFull(),
-            ]),
+            Select::make('user_id')
+                ->relationship('user', self::userTitle())
+                ->placeholder('Everyone')
+                ->label('Only for')
+                ->searchable(),
+
+            DateTimePicker::make('expires_at')->label('Until')->helperText('Leave empty to keep it.'),
         ]);
     }
 
-    /**
-     * @throws Throwable
-     */
+    #[Override]
     public static function table(Table $table): Table
     {
-        $title = asString(config('whitelist.user.title_attribute'));
-
-        self::$customTable = $table->columns([
-            column('user.' . $title)->label(headline("User's " . $title)),
-            column('ip_addresses')->label('IP Addresses')->badge()->color('gray'),
-            badgeColumn('action', 'whitelist', ['whitelist', 'blacklist']),
-        ]);
-
-        return self::customTable();
+        return $table
+            ->columns([
+                TextColumn::make('label')->placeholder('No label')->searchable()->sortable(),
+                TextColumn::make('ip_addresses')->label('Addresses')->badge()->color('gray'),
+                TextColumn::make('action')
+                    ->formatStateUsing(fn (EntryAction $state): string => $state->label())
+                    ->color(fn (EntryAction $state): string => $state->color())
+                    ->badge(),
+                TextColumn::make('user.' . self::userTitle())->label('Only for')->placeholder('Everyone'),
+                TextColumn::make('expires_at')->label('Until')->placeholder('Always')->dateTime()->sortable(),
+            ])
+            ->recordActions([
+                EditAction::make()->slideOver(),
+                DeleteAction::make(),
+            ])
+            ->toolbarActions([
+                DeleteBulkAction::make(),
+            ])
+            ->defaultSort('id', 'desc');
     }
 
-    /**
-     * @return PageRegistration[]
-     */
+    #[Override]
     public static function getPages(): array
     {
         return [
-            'index' => ListIpAddressWhitelists::route('/'),
-            'create' => CreateIpAddressWhitelist::route('/create'),
-            'view' => ViewIpAddressWhitelist::route('/view/{record]'),
-            'edit' => EditIpAddressWhitelist::route('/edit/{record]'),
+            'index' => ManageIpAddressWhitelists::route('/'),
         ];
     }
 
-    /**
-     * @return array<class-string>
-     */
-    protected static function scopes(): array
+    private static function userTitle(): string
     {
-        return [];
+        return config()->string('whitelist.user.title_attribute');
+    }
+
+    /**
+     * @param  callable(EntryAction): string  $value
+     *
+     * @return array<string, string>
+     */
+    private static function actionValues(callable $value): array
+    {
+        return collect(EntryAction::cases())
+            ->mapWithKeys(fn (EntryAction $action): array => [$action->value => $value($action)])
+            ->all();
     }
 }
