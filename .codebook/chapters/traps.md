@@ -33,6 +33,16 @@ keep using it at home.
 > [!careful]
 > Blocking a MAC address does nothing when the device is behind a router or uses IPv6. There is no error, because the package cannot tell.
 
+## Which panel is it?
+
+```codebook
+show: src/Filament/Concerns/HasWhitelistNavigation.php#HasWhitelistNavigation.registerRoutes
+```
+
+The plugin's settings belong to one panel, but Filament asks a resource for its cluster without saying which panel it means. While it registers pages and
+routes, no panel is the current one. `WhitelistPlugin.whileOn` fills that in. Without it, a second panel gets the routes of the default panel, and links to
+it break. Writing the settings into the config instead would look simpler, and the last panel would win for all.
+
 ## The first migration was changed
 
 `2025_05_10_045234_create_ip_address_whitelists_table` differs from version 1: it no longer needs `atendwa/support`, and the user column follows the

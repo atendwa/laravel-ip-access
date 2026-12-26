@@ -24,13 +24,9 @@ final class TrustedDeviceResource extends Resource
 
     protected static bool $isScopedToTenant = false;
 
-    protected static ?string $recordTitleAttribute = 'label';
+    protected static string $defaultNavigationLabel = 'Trusted devices';
 
-    #[Override]
-    public static function getNavigationIcon(): string
-    {
-        return 'heroicon-o-device-phone-mobile';
-    }
+    protected static ?string $recordTitleAttribute = 'label';
 
     #[Override]
     public static function table(Table $table): Table
@@ -60,5 +56,10 @@ final class TrustedDeviceResource extends Resource
         return [
             'index' => ManageTrustedDevices::route('/'),
         ];
+    }
+
+    protected static function configKey(): string
+    {
+        return 'device_resource';
     }
 }

@@ -10,6 +10,7 @@ All notable changes to `atendwa/whitelist` are documented here, in the form of [
 - Entries for everyone, and lists in the environment or config file. Version 1 only knew entries of a signed-in user.
 - Entries can have a label and a time at which they stop.
 - Trusted browsers: a link that works once lets one browser in from any network. Off until `WHITELIST_DEVICES=true`.
+- The plugin and the config choose the cluster, group, parent item, sort, label, icons and address of the Filament pages, for each panel.
 - `whitelisted:10.0.0.0/8` gives one route its own addresses.
 - Settings to turn it off, leave out paths, work without a table, and choose the answer to a denied request.
 - Commands `whitelist:add`, `whitelist:check`, `whitelist:remove`, `whitelist:trust` and `whitelist:untrust`.
@@ -32,7 +33,7 @@ All notable changes to `atendwa/whitelist` are documented here, in the form of [
 
 ### Removed
 
-- `whitelist:install`, the empty `Whitelistable` contract, and the settings `user.is_required`, `resource.active_icon` and
+- `whitelist:install`, the empty `Whitelistable` contract, and the settings `user.is_required` and
   `resource.record_title_attribute`.
 
 ### Upgrading from 1.0

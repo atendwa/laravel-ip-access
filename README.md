@@ -63,7 +63,7 @@ to the proxy's own address. Otherwise every visitor seems to come from the proxy
 | `status`, `message` | `403` | the answer to a denied request |
 | `devices.days`, `devices.link_minutes` | `365`, `15` | how long a browser stays trusted, and how long its link works |
 | `user.title_attribute` | `name` | column that names a user in Filament |
-| `resource.*` | | cluster, group, sort and icon in Filament |
+| `resource.*`, `device_resource.*` | | [where the pages go](#where-the-pages-go) in Filament |
 
 ## Usage
 
@@ -127,7 +127,9 @@ Locked out? Run these on the server, or set `WHITELIST_ENABLED=false`.
 ### Filament
 
 ```php
-$panel->plugin(\Atendwa\Whitelist\WhitelistPlugin::make());
+use Atendwa\Whitelist\WhitelistPlugin;
+
+$panel->plugin(WhitelistPlugin::make());
 ```
 
 The screens need the permissions `ViewAny`, `Create`, `Update`, `Delete` and `DeleteAny`, followed by `:IpAddressWhitelist` or
@@ -137,7 +139,35 @@ The screens need the permissions `ViewAny`, `Create`, `Update`, `Delete` and `De
 Gate::define('ViewAny:IpAddressWhitelist', fn (User $user): bool => $user->is_admin);
 ```
 
-To guard a panel, add `AllowWhitelistedIps::class` to its `middleware()`.
+#### Where the pages go
+
+```php
+use Atendwa\Whitelist\Filament\Resources\TrustedDeviceResource;
+
+WhitelistPlugin::make()
+    ->cluster(Settings::class)
+    ->navigationGroup('Security')
+    ->navigationSort(20)
+    ->navigationLabel('Trusted browsers', for: TrustedDeviceResource::class)
+```
+
+| Method | Config key | Without `for`, it sets |
+|---|---|---|
+| `cluster()` | `cluster` | both pages |
+| `navigationGroup()` | `group` | both pages |
+| `navigationParentItem()` | `parent_item` | both pages; the item must exist in the same group |
+| `navigationSort()` | `sort` | both pages |
+| `registerNavigation()` | `navigation` | both pages; `false` hides them from the menu |
+| `navigationLabel()` | `label` | the whitelist page |
+| `navigationIcon()`, `activeNavigationIcon()` | `icon`, `active_icon` | the whitelist page |
+| `slug()` | `slug` | the whitelist page |
+
+The plugin's settings hold for its own panel and win over the config. In the config, `resource` is the whitelist page and
+`device_resource` the trusted browsers, which take the first five from `resource` when they have none.
+
+#### Guard a panel
+
+Add `AllowWhitelistedIps::class` to the panel's `middleware()`.
 
 ### In code
 
