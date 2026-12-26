@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Atendwa\Whitelist\Filament\Resources;
+namespace Atendwa\IpAccess\Filament\Resources;
 
-use Atendwa\Whitelist\Enums\EntryAction;
-use Atendwa\Whitelist\Filament\Concerns\HasWhitelistNavigation;
-use Atendwa\Whitelist\Filament\Resources\IpAddressWhitelistResource\Pages\ManageIpAddressWhitelists;
-use Atendwa\Whitelist\Models\IpAddressWhitelist;
-use Atendwa\Whitelist\Rules\ValidAddressPattern;
+use Atendwa\IpAccess\Enums\EntryAction;
+use Atendwa\IpAccess\Filament\Concerns\HasIpAccessNavigation;
+use Atendwa\IpAccess\Filament\Resources\AccessEntryResource\Pages\ManageAccessEntries;
+use Atendwa\IpAccess\Models\AccessEntry;
+use Atendwa\IpAccess\Rules\ValidAddressPattern;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -23,21 +23,21 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Override;
 
-final class IpAddressWhitelistResource extends Resource
+final class AccessEntryResource extends Resource
 {
-    use HasWhitelistNavigation;
+    use HasIpAccessNavigation;
 
-    protected static ?string $model = IpAddressWhitelist::class;
+    protected static ?string $model = AccessEntry::class;
 
-    protected static ?string $modelLabel = 'whitelist entry';
+    protected static ?string $modelLabel = 'IP access entry';
 
-    protected static ?string $pluralModelLabel = 'whitelist entries';
+    protected static ?string $pluralModelLabel = 'IP access entries';
 
-    protected static ?string $slug = 'whitelist';
+    protected static ?string $slug = 'ip-access';
 
     protected static bool $isScopedToTenant = false;
 
-    protected static string $defaultNavigationLabel = 'Whitelist';
+    protected static string $defaultNavigationLabel = 'IP access';
 
     #[Override]
     public static function form(Schema $schema): Schema
@@ -98,7 +98,7 @@ final class IpAddressWhitelistResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => ManageIpAddressWhitelists::route('/'),
+            'index' => ManageAccessEntries::route('/'),
         ];
     }
 
@@ -109,7 +109,7 @@ final class IpAddressWhitelistResource extends Resource
 
     private static function userTitle(): string
     {
-        return config()->string('whitelist.user.title_attribute');
+        return config()->string('ip-access.user.title_attribute');
     }
 
     /**

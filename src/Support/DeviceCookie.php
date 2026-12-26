@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Atendwa\Whitelist\Support;
+namespace Atendwa\IpAccess\Support;
 
-use Atendwa\Whitelist\Models\TrustedDevice;
+use Atendwa\IpAccess\Models\TrustedDevice;
 use Illuminate\Http\Request;
 
 final readonly class DeviceCookie
 {
-    public const string NAME = 'whitelist_device';
+    public const string NAME = 'ip_access_device';
 
-    public const string PATH = 'whitelist/trust';
+    public const string PATH = 'ip-access/trust';
 
     public static function isEnabled(): bool
     {
-        return config('whitelist.devices.enabled') && config('whitelist.database');
+        return config('ip-access.devices.enabled') && config('ip-access.database');
     }
 
     public function isTrusted(Request $request): bool

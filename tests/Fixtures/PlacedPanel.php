@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Atendwa\Whitelist\Tests\Fixtures;
+namespace Atendwa\IpAccess\Tests\Fixtures;
 
-use Atendwa\Whitelist\Filament\Resources\TrustedDeviceResource;
-use Atendwa\Whitelist\WhitelistPlugin;
+use Atendwa\IpAccess\Filament\Resources\TrustedDeviceResource;
+use Atendwa\IpAccess\IpAccessPlugin;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Illuminate\Session\Middleware\StartSession;
@@ -22,7 +22,7 @@ final class PlacedPanel extends PanelProvider
             ->pages([OfficeCluster::class])
             ->path('placed')
             ->id('placed')
-            ->plugin(WhitelistPlugin::make()
+            ->plugin(IpAccessPlugin::make()
                 ->navigationLabel('Browsers', for: TrustedDeviceResource::class)
                 ->navigationSort(9, for: TrustedDeviceResource::class)
                 ->activeNavigationIcon('heroicon-s-lock-closed')

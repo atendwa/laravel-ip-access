@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-use Atendwa\Whitelist\Enums\EntryAction;
-use Atendwa\Whitelist\Filament\Resources\IpAddressWhitelistResource;
-use Atendwa\Whitelist\Filament\Resources\IpAddressWhitelistResource\Pages\ManageIpAddressWhitelists;
-use Atendwa\Whitelist\Filament\Resources\TrustedDeviceResource\Pages\ManageTrustedDevices;
-use Atendwa\Whitelist\Models\IpAddressWhitelist;
-use Atendwa\Whitelist\Models\TrustedDevice;
-use Atendwa\Whitelist\Tests\Fixtures\User;
+use Atendwa\IpAccess\Enums\EntryAction;
+use Atendwa\IpAccess\Filament\Resources\AccessEntryResource;
+use Atendwa\IpAccess\Filament\Resources\AccessEntryResource\Pages\ManageAccessEntries;
+use Atendwa\IpAccess\Filament\Resources\TrustedDeviceResource\Pages\ManageTrustedDevices;
+use Atendwa\IpAccess\Models\AccessEntry;
+use Atendwa\IpAccess\Models\TrustedDevice;
+use Atendwa\IpAccess\Tests\Fixtures\User;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -17,28 +17,28 @@ use Illuminate\Support\Facades\Gate;
 use Livewire\Livewire;
 use function Pest\Laravel\actingAs;
 
-function allowManagingWhitelist(string ...$abilities): void
+function allowManagingAccess(string ...$abilities): void
 {
     foreach ($abilities as $ability) {
-        Gate::define("{$ability}:IpAddressWhitelist", fn (): bool => true);
+        Gate::define("{$ability}:AccessEntry", fn (): bool => true);
     }
 }
 
 beforeEach(fn () => actingAs(User::query()->create(['name' => 'Ann'])));
 
 it('is closed to users without the permission', function (): void {
-    expect(IpAddressWhitelistResource::canAccess())->toBeFalse();
+    expect(AccessEntryResource::canAccess())->toBeFalse();
 
-    Livewire::test(ManageIpAddressWhitelists::class)->assertForbidden();
+    Livewire::test(ManageAccessEntries::class)->assertForbidden();
 });
 
 it('asks one permission for each ability', function (string $ability, string $permission): void {
     $user = User::query()->sole();
-    $entry = IpAddressWhitelist::query()->create(['ip_addresses' => ['10.0.0.1']]);
+    $entry = AccessEntry::query()->create(['ip_addresses' => ['10.0.0.1']]);
 
     expect(Gate::forUser($user)->allows($ability, $entry))->toBeFalse();
 
-    allowManagingWhitelist($permission);
+    allowManagingAccess($permission);
 
     expect(Gate::forUser($user)->allows($ability, $entry))->toBeTrue();
 })->with([
@@ -51,14 +51,14 @@ it('asks one permission for each ability', function (string $ability, string $pe
 ]);
 
 it('lists the entries', function (): void {
-    allowManagingWhitelist('ViewAny');
-    $entry = IpAddressWhitelist::query()->create([
+    allowManagingAccess('ViewAny');
+    $entry = AccessEntry::query()->create([
         'ip_addresses' => ['10.0.0.0/8'],
         'action' => EntryAction::Block,
         'label' => 'Guests',
     ]);
 
-    Livewire::test(ManageIpAddressWhitelists::class)
+    Livewire::test(ManageAccessEntries::class)
         ->assertCanSeeTableRecords([$entry])
         ->assertSee('You are connected from 127.0.0.1')
         ->assertSee('10.0.0.0/8')
@@ -66,13 +66,13 @@ it('lists the entries', function (): void {
 });
 
 it('creates an entry', function (): void {
-    allowManagingWhitelist('ViewAny', 'Create');
+    allowManagingAccess('ViewAny', 'Create');
 
-    Livewire::test(ManageIpAddressWhitelists::class)
+    Livewire::test(ManageAccessEntries::class)
         ->callAction(CreateAction::class, ['ip_addresses' => ['10.0.0.0/8', 'private'], 'label' => 'Office'])
         ->assertHasNoFormErrors();
 
-    $entry = IpAddressWhitelist::query()->sole();
+    $entry = AccessEntry::query()->sole();
 
     expect($entry->ip_addresses)->toBe(['10.0.0.0/8', 'private'])
         ->and($entry->action)->toBe(EntryAction::Allow)
@@ -80,19 +80,19 @@ it('creates an entry', function (): void {
 });
 
 it('refuses an address it cannot understand', function (): void {
-    allowManagingWhitelist('ViewAny', 'Create');
+    allowManagingAccess('ViewAny', 'Create');
 
-    Livewire::test(ManageIpAddressWhitelists::class)
+    Livewire::test(ManageAccessEntries::class)
         ->callAction(CreateAction::class, ['ip_addresses' => ['10.0.0.0/99']])
         ->assertHasFormErrors(['ip_addresses.0']);
 
-    expect(IpAddressWhitelist::query()->count())->toBe(0);
+    expect(AccessEntry::query()->count())->toBe(0);
 });
 
 it('edits and deletes an entry', function (): void {
-    allowManagingWhitelist('ViewAny', 'Update', 'Delete');
-    $entry = IpAddressWhitelist::query()->create(['ip_addresses' => ['10.0.0.1']]);
-    $page = Livewire::test(ManageIpAddressWhitelists::class);
+    allowManagingAccess('ViewAny', 'Update', 'Delete');
+    $entry = AccessEntry::query()->create(['ip_addresses' => ['10.0.0.1']]);
+    $page = Livewire::test(ManageAccessEntries::class);
 
     $page->callAction(TestAction::make(EditAction::class)->table($entry), ['ip_addresses' => ['10.0.0.2']])
         ->assertHasNoFormErrors();
@@ -101,7 +101,7 @@ it('edits and deletes an entry', function (): void {
 
     $page->callAction(TestAction::make(DeleteAction::class)->table($entry));
 
-    expect(IpAddressWhitelist::query()->count())->toBe(0);
+    expect(AccessEntry::query()->count())->toBe(0);
 });
 
 it('gives a link for a new device and stops trusting it', function (): void {

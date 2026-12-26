@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Atendwa\Whitelist\Policies;
+namespace Atendwa\IpAccess\Policies;
 
 use Illuminate\Contracts\Auth\Access\Authorizable;
 

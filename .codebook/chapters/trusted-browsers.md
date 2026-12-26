@@ -41,11 +41,11 @@ is enough, and it can be looked up with an index.
 ## One path is open to everyone
 
 ```codebook
-show: src/Whitelist.php#Whitelist.isOpen
+show: src/IpAccess.php#IpAccess.isOpen
 focus: DeviceCookie
 ```
 
-The person who opens a link is not on an allowed network, that is the point. So the paths below `whitelist/trust` skip the check while trusted browsers
+The person who opens a link is not on an allowed network, that is the point. So the paths below `ip-access/trust` skip the check while trusted browsers
 are on. Do not put anything else there.
 
 ```quiz

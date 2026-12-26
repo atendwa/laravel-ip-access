@@ -13,7 +13,7 @@ often private. Then `private` allows everyone. The package cannot see this from 
 ## Entries of a user need a session
 
 ```codebook
-show: src/Whitelist.php#Whitelist.userId
+show: src/IpAccess.php#IpAccess.userId
 focus: instanceof
 ```
 
@@ -23,7 +23,7 @@ two kinds of users: an administrator with ID 5 must not get the entries of custo
 ## Livewire
 
 ```codebook
-show: src/Providers/WhitelistServiceProvider.php#WhitelistServiceProvider.boot
+show: src/Providers/IpAccessServiceProvider.php#IpAccessServiceProvider.boot
 focus: addPersistentMiddleware
 ```
 
@@ -36,17 +36,12 @@ keep using it at home.
 ## Which panel is it?
 
 ```codebook
-show: src/Filament/Concerns/HasWhitelistNavigation.php#HasWhitelistNavigation.registerRoutes
+show: src/Filament/Concerns/HasIpAccessNavigation.php#HasIpAccessNavigation.registerRoutes
 ```
 
 The plugin's settings belong to one panel, but Filament asks a resource for its cluster without saying which panel it means. While it registers pages and
-routes, no panel is the current one. `WhitelistPlugin.whileOn` fills that in. Without it, a second panel gets the routes of the default panel, and links to
+routes, no panel is the current one. `IpAccessPlugin.whileOn` fills that in. Without it, a second panel gets the routes of the default panel, and links to
 it break. Writing the settings into the config instead would look simpler, and the last panel would win for all.
-
-## The first migration was changed
-
-`2025_05_10_045234_create_ip_address_whitelists_table` differs from version 1: it no longer needs `atendwa/support`, and the user column follows the
-key of the user model. Applications that already ran it keep their old column. Everything new since then is in later migrations, and must be.
 
 ```quiz
 ask: Somebody guards the whole application in the global stack. An entry for one user has no effect. Why?

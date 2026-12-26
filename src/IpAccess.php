@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Atendwa\Whitelist;
+namespace Atendwa\IpAccess;
 
-use Atendwa\Whitelist\Enums\EntryAction;
-use Atendwa\Whitelist\Exceptions\InvalidAddressPattern;
-use Atendwa\Whitelist\Models\IpAddressWhitelist;
-use Atendwa\Whitelist\Support\AddressPattern;
-use Atendwa\Whitelist\Support\Decision;
-use Atendwa\Whitelist\Support\DeviceCookie;
-use Atendwa\Whitelist\Support\MacAddressResolver;
+use Atendwa\IpAccess\Enums\EntryAction;
+use Atendwa\IpAccess\Exceptions\InvalidAddressPattern;
+use Atendwa\IpAccess\Models\AccessEntry;
+use Atendwa\IpAccess\Support\AddressPattern;
+use Atendwa\IpAccess\Support\Decision;
+use Atendwa\IpAccess\Support\DeviceCookie;
+use Atendwa\IpAccess\Support\MacAddressResolver;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 
-final readonly class Whitelist
+final readonly class IpAccess
 {
     public function __construct(private MacAddressResolver $macAddresses, private DeviceCookie $deviceCookie) {}
 
@@ -61,8 +61,8 @@ final readonly class Whitelist
 
     private function isOpen(Request $request): bool
     {
-        return ! config('whitelist.enabled')
-            || $request->is(config()->array('whitelist.except'))
+        return ! config('ip-access.enabled')
+            || $request->is(config()->array('ip-access.except'))
             || (DeviceCookie::isEnabled() && $request->is(DeviceCookie::PATH . '/*'));
     }
 
@@ -81,29 +81,27 @@ final readonly class Whitelist
     }
 
     /**
-     * @return Collection<int, IpAddressWhitelist>
+     * @return Collection<int, AccessEntry>
      */
     private function entries(int|string|null $userId): Collection
     {
-        if (! config('whitelist.database')) {
+        if (! config('ip-access.database')) {
             return new Collection;
         }
 
-        return IpAddressWhitelist::query()->active()->appliesTo($userId)->get()->toBase();
+        return AccessEntry::query()->active()->appliesTo($userId)->get()->toBase();
     }
 
     /**
-     * @param  Collection<int, IpAddressWhitelist>  $entries
+     * @param  Collection<int, AccessEntry>  $entries
      *
      * @return Collection<array-key, mixed>
      */
     private function patterns(EntryAction $action, Collection $entries): Collection
     {
-        $key = $action === EntryAction::Allow ? 'allow' : 'block';
-
-        return collect(config()->array("whitelist.{$key}"))->merge($entries
-            ->filter(fn (IpAddressWhitelist $entry): bool => $entry->action === $action)
-            ->flatMap(fn (IpAddressWhitelist $entry): array => $entry->ip_addresses)
+        return collect(config()->array("ip-access.{$action->value}"))->merge($entries
+            ->filter(fn (AccessEntry $entry): bool => $entry->action === $action)
+            ->flatMap(fn (AccessEntry $entry): array => $entry->ip_addresses)
         );
     }
 

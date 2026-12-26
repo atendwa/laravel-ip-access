@@ -1,6 +1,6 @@
 {
-  "title": "Whitelist",
-  "slug": "whitelist",
+  "title": "IP Access",
+  "slug": "laravel-ip-access",
   "mode": "documentation",
   "type": "package",
   "public": true,

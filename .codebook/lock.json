@@ -14,33 +14,33 @@
     }
   },
   "from-request-to-answer": {
-    "src/Whitelist.php#Whitelist.decide": {
+    "src/IpAccess.php#IpAccess.decide": {
       "hash": "05170fbd9e31cdbf",
       "code": "    /**\n     * @param  array<array-key, string>  $only\n     *\n     * @throws InvalidAddressPattern\n     */\n    public function decide(string $ip, int|string|null $userId = null, array $only = []): Decision\n    {\n        $ip = AddressPattern::normaliseIp($ip);\n        $entries = $this->entries($userId);\n        $blockedBy = $this->firstMatch($this->patterns(EntryAction::Block, $entries), $ip);\n\n        if (filled($blockedBy)) {\n            return new Decision(isAllowed: false, pattern: $blockedBy);\n        }\n\n        $allowed = blank($only) ? $this->patterns(EntryAction::Allow, $entries) : collect($only);\n        $allowedBy = $this->firstMatch($allowed, $ip);\n\n        return new Decision(filled($allowedBy), $allowedBy);\n    }"
     }
   },
   "traps": {
-    "src/Filament/Concerns/HasWhitelistNavigation.php#HasWhitelistNavigation.registerRoutes": {
-      "hash": "82f4c2d5f0986cd8",
-      "code": "    public static function registerRoutes(\n        Panel $panel,\n        ?Closure $registerPageRoutes = null,\n        ?ResourceConfiguration $configuration = null,\n    ): void {\n        WhitelistPlugin::whileOn($panel, function () use ($panel, $registerPageRoutes, $configuration): void {\n            parent::registerRoutes($panel, $registerPageRoutes, $configuration);\n        });\n    }"
+    "src/Filament/Concerns/HasIpAccessNavigation.php#HasIpAccessNavigation.registerRoutes": {
+      "hash": "1115fa0dd892efd6",
+      "code": "    public static function registerRoutes(\n        Panel $panel,\n        ?Closure $registerPageRoutes = null,\n        ?ResourceConfiguration $configuration = null,\n    ): void {\n        IpAccessPlugin::whileOn($panel, function () use ($panel, $registerPageRoutes, $configuration): void {\n            parent::registerRoutes($panel, $registerPageRoutes, $configuration);\n        });\n    }"
     },
-    "src/Providers/WhitelistServiceProvider.php#WhitelistServiceProvider.boot": {
-      "hash": "95fed18785670d1d",
-      "code": "    public function boot(Router $router): void\n    {\n        $router->aliasMiddleware('whitelisted', AllowWhitelistedIps::class);\n\n        when(class_exists(Livewire::class), fn () => Livewire::addPersistentMiddleware([AllowWhitelistedIps::class]));\n\n        when(config('whitelist.database'), fn () => $this->loadMigrationsFrom(__DIR__ . '/../../database/migrations'));\n\n        when(DeviceCookie::isEnabled(), $this->registerDevices(...));\n\n        when($this->app->runningInConsole(), $this->registerForConsole(...));\n    }"
-    },
-    "src/Whitelist.php#Whitelist.userId": {
+    "src/IpAccess.php#IpAccess.userId": {
       "hash": "d762b1fc109dae14",
       "code": "    private function userId(Request $request): int|string|null\n    {\n        $user = $request->user();\n        $model = config('auth.providers.users.model');\n\n        if (! is_string($model) || ! $user instanceof $model) {\n            return null;\n        }\n\n        $id = $user->getAuthIdentifier();\n\n        return is_int($id) || is_string($id) ? $id : null;\n    }"
+    },
+    "src/Providers/IpAccessServiceProvider.php#IpAccessServiceProvider.boot": {
+      "hash": "9f8586847384df9a",
+      "code": "    public function boot(Router $router): void\n    {\n        $router->aliasMiddleware('ip-access', RestrictIpAccess::class);\n\n        when(class_exists(Livewire::class), fn () => Livewire::addPersistentMiddleware([RestrictIpAccess::class]));\n\n        when(config('ip-access.database'), fn () => $this->loadMigrationsFrom(__DIR__ . '/../../database/migrations'));\n\n        when(DeviceCookie::isEnabled(), $this->registerDevices(...));\n\n        when($this->app->runningInConsole(), $this->registerForConsole(...));\n    }"
     }
   },
   "trusted-browsers": {
     "src/Actions/TrustDevice.php#TrustDevice.execute": {
-      "hash": "c8989077c1db0e15",
-      "code": "    public function execute(string $link): ?string\n    {\n        $token = Str::random(64);\n\n        $trusted = TrustedDevice::query()->withLink($link)->update([\n            'expires_at' => now()->addDays(config()->integer('whitelist.devices.days')),\n            'token_hash' => TrustedDevice::hash($token),\n            'link_expires_at' => null,\n            'link_hash' => null,\n        ]);\n\n        return $trusted === 1 ? $token : null;\n    }"
+      "hash": "3c0005415ab2194c",
+      "code": "    public function execute(string $link): ?string\n    {\n        $token = Str::random(64);\n\n        $trusted = TrustedDevice::query()->withLink($link)->update([\n            'expires_at' => now()->addDays(config()->integer('ip-access.devices.days')),\n            'token_hash' => TrustedDevice::hash($token),\n            'link_expires_at' => null,\n            'link_hash' => null,\n        ]);\n\n        return $trusted === 1 ? $token : null;\n    }"
     },
-    "src/Whitelist.php#Whitelist.isOpen": {
-      "hash": "de516a0f34fd1200",
-      "code": "    private function isOpen(Request $request): bool\n    {\n        return ! config('whitelist.enabled')\n            || $request->is(config()->array('whitelist.except'))\n            || (DeviceCookie::isEnabled() && $request->is(DeviceCookie::PATH . '/*'));\n    }"
+    "src/IpAccess.php#IpAccess.isOpen": {
+      "hash": "fe2210dcb2904c0f",
+      "code": "    private function isOpen(Request $request): bool\n    {\n        return ! config('ip-access.enabled')\n            || $request->is(config()->array('ip-access.except'))\n            || (DeviceCookie::isEnabled() && $request->is(DeviceCookie::PATH . '/*'));\n    }"
     }
   }
 }
