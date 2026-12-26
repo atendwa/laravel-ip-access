@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Atendwa\Whitelist\Tests\Fixtures;
+namespace Atendwa\IpAccess\Tests\Fixtures;
 
-use Atendwa\Whitelist\Concerns\CanBeWhitelisted;
+use Atendwa\IpAccess\Concerns\HasAccessEntries;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -15,7 +15,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  */
 final class User extends Authenticatable implements FilamentUser
 {
-    use CanBeWhitelisted;
+    use HasAccessEntries;
 
     public $timestamps = false;
 

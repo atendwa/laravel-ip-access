@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Atendwa\Whitelist\Filament\Resources\TrustedDeviceResource\Pages;
+namespace Atendwa\IpAccess\Filament\Resources\TrustedDeviceResource\Pages;
 
-use Atendwa\Whitelist\Actions\CreateDeviceLink;
-use Atendwa\Whitelist\Filament\Resources\TrustedDeviceResource;
-use Atendwa\Whitelist\Models\TrustedDevice;
+use Atendwa\IpAccess\Actions\CreateDeviceLink;
+use Atendwa\IpAccess\Filament\Resources\TrustedDeviceResource;
+use Atendwa\IpAccess\Models\TrustedDevice;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -37,7 +37,7 @@ final class ManageTrustedDevices extends ManageRecords
 
     private function showLink(string $link): void
     {
-        $minutes = config()->integer('whitelist.devices.link_minutes');
+        $minutes = config()->integer('ip-access.devices.link_minutes');
 
         Notification::make()
             ->title("Open this link in that browser within {$minutes} minutes. It works once.")

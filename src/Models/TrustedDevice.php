@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Atendwa\Whitelist\Models;
+namespace Atendwa\IpAccess\Models;
 
-use Atendwa\Whitelist\Policies\TrustedDevicePolicy;
+use Atendwa\IpAccess\Policies\TrustedDevicePolicy;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
@@ -23,7 +23,7 @@ use Illuminate\Support\Carbon;
 #[UsePolicy(TrustedDevicePolicy::class)]
 class TrustedDevice extends Model
 {
-    protected $table = 'whitelist_devices';
+    protected $table = 'ip_access_devices';
 
     protected $fillable = ['link_expires_at', 'last_used_at', 'token_hash', 'expires_at', 'link_hash', 'label'];
 

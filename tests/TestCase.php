@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Atendwa\Whitelist\Tests;
+namespace Atendwa\IpAccess\Tests;
 
-use Atendwa\Whitelist\Providers\WhitelistServiceProvider;
-use Atendwa\Whitelist\Support\MacAddressResolver;
-use Atendwa\Whitelist\Tests\Fixtures\PlacedPanel;
-use Atendwa\Whitelist\Tests\Fixtures\TestPanel;
-use Atendwa\Whitelist\Tests\Fixtures\User;
+use Atendwa\IpAccess\Providers\IpAccessServiceProvider;
+use Atendwa\IpAccess\Support\MacAddressResolver;
+use Atendwa\IpAccess\Tests\Fixtures\PlacedPanel;
+use Atendwa\IpAccess\Tests\Fixtures\TestPanel;
+use Atendwa\IpAccess\Tests\Fixtures\User;
 use BladeUI\Heroicons\BladeHeroiconsServiceProvider;
 use BladeUI\Icons\BladeIconsServiceProvider;
 use Filament\Actions\ActionsServiceProvider;
@@ -61,7 +61,7 @@ abstract class TestCase extends Orchestra
             NotificationsServiceProvider::class,
             BladeIconsServiceProvider::class,
             InfolistsServiceProvider::class,
-            WhitelistServiceProvider::class,
+            IpAccessServiceProvider::class,
             LivewireServiceProvider::class,
             FilamentServiceProvider::class,
             SupportServiceProvider::class,
@@ -81,7 +81,7 @@ abstract class TestCase extends Orchestra
         config()->set('app.key', 'base64:' . base64_encode(str_repeat('k', 32)));
         config()->set('auth.providers.users.model', User::class);
         config()->set('database.default', 'testing');
-        config()->set('whitelist.devices.enabled', true);
+        config()->set('ip-access.devices.enabled', true);
     }
 
     #[Override]

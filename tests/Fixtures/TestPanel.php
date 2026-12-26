@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Atendwa\Whitelist\Tests\Fixtures;
+namespace Atendwa\IpAccess\Tests\Fixtures;
 
-use Atendwa\Whitelist\WhitelistPlugin;
+use Atendwa\IpAccess\IpAccessPlugin;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Illuminate\Session\Middleware\StartSession;
@@ -18,7 +18,7 @@ final class TestPanel extends PanelProvider
     {
         return $panel
             ->middleware([StartSession::class, ShareErrorsFromSession::class])
-            ->plugin(WhitelistPlugin::make())
+            ->plugin(IpAccessPlugin::make())
             ->path('admin')
             ->id('admin')
             ->default();

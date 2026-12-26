@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Atendwa\Whitelist\Support;
+namespace Atendwa\IpAccess\Support;
 
-use Atendwa\Whitelist\Exceptions\InvalidAddressPattern;
+use Atendwa\IpAccess\Exceptions\InvalidAddressPattern;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\IpUtils;
 

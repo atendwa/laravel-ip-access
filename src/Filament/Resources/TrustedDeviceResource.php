@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Atendwa\Whitelist\Filament\Resources;
+namespace Atendwa\IpAccess\Filament\Resources;
 
-use Atendwa\Whitelist\Filament\Concerns\HasWhitelistNavigation;
-use Atendwa\Whitelist\Filament\Resources\TrustedDeviceResource\Pages\ManageTrustedDevices;
-use Atendwa\Whitelist\Models\TrustedDevice;
+use Atendwa\IpAccess\Filament\Concerns\HasIpAccessNavigation;
+use Atendwa\IpAccess\Filament\Resources\TrustedDeviceResource\Pages\ManageTrustedDevices;
+use Atendwa\IpAccess\Models\TrustedDevice;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Resources\Resource;
@@ -16,7 +16,7 @@ use Override;
 
 final class TrustedDeviceResource extends Resource
 {
-    use HasWhitelistNavigation;
+    use HasIpAccessNavigation;
 
     protected static ?string $model = TrustedDevice::class;
 

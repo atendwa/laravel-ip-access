@@ -9,16 +9,16 @@ $addresses = static fn (mixed $list): array => array_values(
 );
 
 return [
-    'enabled' => env('WHITELIST_ENABLED', true),
+    'enabled' => env('IP_ACCESS_ENABLED', true),
 
-    'database' => env('WHITELIST_DATABASE', true),
+    'database' => env('IP_ACCESS_DATABASE', true),
 
-    'allow' => $addresses(env('WHITELIST_ALLOW')),
+    'allow' => $addresses(env('IP_ACCESS_ALLOW')),
 
-    'block' => $addresses(env('WHITELIST_BLOCK')),
+    'block' => $addresses(env('IP_ACCESS_BLOCK')),
 
     'devices' => [
-        'enabled' => env('WHITELIST_DEVICES', false),
+        'enabled' => env('IP_ACCESS_DEVICES', false),
         'link_minutes' => 15,
         'days' => 365,
     ],

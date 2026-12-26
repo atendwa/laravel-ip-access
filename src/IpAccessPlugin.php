@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Atendwa\Whitelist;
+namespace Atendwa\IpAccess;
 
-use Atendwa\Whitelist\Filament\Resources\IpAddressWhitelistResource;
-use Atendwa\Whitelist\Filament\Resources\TrustedDeviceResource;
-use Atendwa\Whitelist\Support\DeviceCookie;
+use Atendwa\IpAccess\Filament\Resources\AccessEntryResource;
+use Atendwa\IpAccess\Filament\Resources\TrustedDeviceResource;
+use Atendwa\IpAccess\Support\DeviceCookie;
 use BackedEnum;
 use Closure;
 use Filament\Clusters\Cluster;
@@ -16,9 +16,9 @@ use Filament\Panel;
 use Filament\Resources\Resource as FilamentResource;
 use UnitEnum;
 
-final class WhitelistPlugin implements Plugin
+final class IpAccessPlugin implements Plugin
 {
-    private const string ID = 'whitelist';
+    private const string ID = 'ip-access';
 
     private const string EVERY_PAGE = '*';
 
@@ -95,7 +95,7 @@ final class WhitelistPlugin implements Plugin
     /**
      * @param  class-string<FilamentResource>  $for
      */
-    public function navigationLabel(string|Closure $label, string $for = IpAddressWhitelistResource::class): self
+    public function navigationLabel(string|Closure $label, string $for = AccessEntryResource::class): self
     {
         return $this->place('label', $label, $for);
     }
@@ -103,7 +103,7 @@ final class WhitelistPlugin implements Plugin
     /**
      * @param  class-string<FilamentResource>  $for
      */
-    public function navigationIcon(string|BackedEnum|Closure $icon, string $for = IpAddressWhitelistResource::class): self
+    public function navigationIcon(string|BackedEnum|Closure $icon, string $for = AccessEntryResource::class): self
     {
         return $this->place('icon', $icon, $for);
     }
@@ -111,7 +111,7 @@ final class WhitelistPlugin implements Plugin
     /**
      * @param  class-string<FilamentResource>  $for
      */
-    public function activeNavigationIcon(string|BackedEnum|Closure $icon, string $for = IpAddressWhitelistResource::class): self
+    public function activeNavigationIcon(string|BackedEnum|Closure $icon, string $for = AccessEntryResource::class): self
     {
         return $this->place('active_icon', $icon, $for);
     }
@@ -119,7 +119,7 @@ final class WhitelistPlugin implements Plugin
     /**
      * @param  class-string<FilamentResource>  $for
      */
-    public function slug(string $slug, string $for = IpAddressWhitelistResource::class): self
+    public function slug(string $slug, string $for = AccessEntryResource::class): self
     {
         return $this->place('slug', $slug, $for);
     }
@@ -137,7 +137,7 @@ final class WhitelistPlugin implements Plugin
     public function register(Panel $panel): void
     {
         self::activate($this, fn (): Panel => $panel->resources([
-            IpAddressWhitelistResource::class,
+            AccessEntryResource::class,
             ...(DeviceCookie::isEnabled() ? [TrustedDeviceResource::class] : []),
         ]));
     }

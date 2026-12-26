@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Atendwa\Whitelist\Tests\Fixtures;
+namespace Atendwa\IpAccess\Tests\Fixtures;
 
 use Filament\Clusters\Cluster;
 

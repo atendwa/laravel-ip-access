@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Atendwa\Whitelist\Rules;
+namespace Atendwa\IpAccess\Rules;
 
-use Atendwa\Whitelist\Exceptions\InvalidAddressPattern;
-use Atendwa\Whitelist\Support\AddressPattern;
+use Atendwa\IpAccess\Exceptions\InvalidAddressPattern;
+use Atendwa\IpAccess\Support\AddressPattern;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 

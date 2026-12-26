@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Atendwa\Whitelist\Actions;
+namespace Atendwa\IpAccess\Actions;
 
-use Atendwa\Whitelist\Models\TrustedDevice;
+use Atendwa\IpAccess\Models\TrustedDevice;
 use Illuminate\Support\Str;
 
 final readonly class TrustDevice
@@ -14,7 +14,7 @@ final readonly class TrustDevice
         $token = Str::random(64);
 
         $trusted = TrustedDevice::query()->withLink($link)->update([
-            'expires_at' => now()->addDays(config()->integer('whitelist.devices.days')),
+            'expires_at' => now()->addDays(config()->integer('ip-access.devices.days')),
             'token_hash' => TrustedDevice::hash($token),
             'link_expires_at' => null,
             'link_hash' => null,

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Atendwa\Whitelist\Console\Concerns;
+namespace Atendwa\IpAccess\Console\Concerns;
 
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;

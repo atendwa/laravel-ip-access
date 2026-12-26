@@ -10,7 +10,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('whitelist_devices', function (Blueprint $table): void {
+        Schema::create('ip_access_devices', function (Blueprint $table): void {
             $table->id();
             $table->string('label');
             $table->string('link_hash', 64)->nullable()->unique();
@@ -24,6 +24,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('whitelist_devices');
+        Schema::dropIfExists('ip_access_devices');
     }
 };

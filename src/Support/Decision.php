@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Atendwa\Whitelist\Support;
+namespace Atendwa\IpAccess\Support;
 
 final readonly class Decision
 {

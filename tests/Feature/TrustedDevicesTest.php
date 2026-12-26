@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use Atendwa\Whitelist\Actions\CreateDeviceLink;
-use Atendwa\Whitelist\Actions\TrustDevice;
-use Atendwa\Whitelist\Http\Middleware\AllowWhitelistedIps;
-use Atendwa\Whitelist\Models\TrustedDevice;
-use Atendwa\Whitelist\Support\DeviceCookie;
+use Atendwa\IpAccess\Actions\CreateDeviceLink;
+use Atendwa\IpAccess\Actions\TrustDevice;
+use Atendwa\IpAccess\Http\Middleware\RestrictIpAccess;
+use Atendwa\IpAccess\Models\TrustedDevice;
+use Atendwa\IpAccess\Support\DeviceCookie;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -32,9 +32,9 @@ function statusWithDevice(string $token, string $path = '/tool'): int
 }
 
 beforeEach(function (): void {
-    Route::get('/tool', fn (): string => 'ok')->middleware('whitelisted');
-    Route::get('/web-tool', fn (): string => 'ok')->middleware(['web', 'whitelisted']);
-    Route::get('/office', fn (): string => 'ok')->middleware('whitelisted:private');
+    Route::get('/tool', fn (): string => 'ok')->middleware('ip-access');
+    Route::get('/web-tool', fn (): string => 'ok')->middleware(['web', 'ip-access']);
+    Route::get('/office', fn (): string => 'ok')->middleware('ip-access:private');
 
     withServerVariables(['REMOTE_ADDR' => '8.8.8.8']);
 });
@@ -60,7 +60,7 @@ it('sends the cookie over HTTPS only when the page was', function (): void {
 });
 
 it('opens the link when the whole application is guarded', function (): void {
-    app(Kernel::class)->pushMiddleware(AllowWhitelistedIps::class);
+    app(Kernel::class)->pushMiddleware(RestrictIpAccess::class);
 
     get('/web-tool')->assertForbidden();
     get(newDeviceLink())->assertOk();
@@ -103,7 +103,7 @@ it('stores no secret that could be used', function (): void {
     $token = newDeviceToken();
     $link = Str::afterLast(newDeviceLink(), '/');
 
-    expect(DB::table('whitelist_devices')->get()->toJson())->not->toContain($token)
+    expect(DB::table('ip_access_devices')->get()->toJson())->not->toContain($token)
         ->not->toContain($link);
 });
 
@@ -129,14 +129,14 @@ it('does not open a blocked address or a route with its own addresses', function
 
     expect(statusWithDevice($token, '/office'))->toBe(403);
 
-    config()->set('whitelist.block', ['8.8.8.8']);
+    config()->set('ip-access.block', ['8.8.8.8']);
 
     expect(statusWithDevice($token))->toBe(403);
 });
 
 it('ignores trusted devices when they are off', function (): void {
     $token = newDeviceToken();
-    config()->set('whitelist.devices.enabled', false);
+    config()->set('ip-access.devices.enabled', false);
 
     expect(statusWithDevice($token))->toBe(403);
 });
@@ -158,23 +158,23 @@ it('writes down the last use at most once an hour', function (): void {
 });
 
 it('creates a link from the command line', function (): void {
-    $this->artisan('whitelist:trust', ['label' => 'Ann'])->expectsOutputToContain('/whitelist/trust/')->assertSuccessful();
+    $this->artisan('ip-access:trust', ['label' => 'Ann'])->expectsOutputToContain('/ip-access/trust/')->assertSuccessful();
 
-    config()->set('whitelist.devices.enabled', false);
+    config()->set('ip-access.devices.enabled', false);
 
-    $this->artisan('whitelist:trust', ['label' => 'Ben'])->expectsOutputToContain('are off')->assertFailed();
+    $this->artisan('ip-access:trust', ['label' => 'Ben'])->expectsOutputToContain('are off')->assertFailed();
 
     expect(TrustedDevice::query()->sole()->label)->toBe('Ann');
 });
 
 it('stops trusting a device from the command line', function (): void {
-    $this->artisan('whitelist:untrust')->expectsOutputToContain('There is nothing to remove.')->assertSuccessful();
+    $this->artisan('ip-access:untrust')->expectsOutputToContain('There is nothing to remove.')->assertSuccessful();
 
     newDeviceToken();
     $id = (string) TrustedDevice::query()->sole()->id;
 
-    $this->artisan('whitelist:untrust', ['id' => '999'])->assertFailed();
-    $this->artisan('whitelist:untrust')
+    $this->artisan('ip-access:untrust', ['id' => '999'])->assertFailed();
+    $this->artisan('ip-access:untrust')
         ->expectsQuestion('Which one should be removed?', $id)
         ->assertSuccessful();
 
