@@ -10,7 +10,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('ip_address_whitelists', function (Blueprint $table): void {
+        Schema::create('ip_access_entries', function (Blueprint $table): void {
             $user = config('auth.providers.users.model');
 
             $table->id();
@@ -20,13 +20,15 @@ return new class extends Migration
                 : $table->unsignedBigInteger('user_id')->nullable()->index();
 
             $table->json('ip_addresses');
-            $table->string('action')->default('whitelist');
+            $table->string('action')->default('allow');
+            $table->string('label')->nullable();
+            $table->timestamp('expires_at')->nullable();
             $table->timestamps();
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('ip_address_whitelists');
+        Schema::dropIfExists('ip_access_entries');
     }
 };

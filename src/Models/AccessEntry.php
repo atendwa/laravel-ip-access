@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Atendwa\Whitelist\Models;
+namespace Atendwa\IpAccess\Models;
 
-use Atendwa\Whitelist\Enums\EntryAction;
-use Atendwa\Whitelist\Policies\IpAddressWhitelistPolicy;
-use Atendwa\Whitelist\Support\AddressPattern;
+use Atendwa\IpAccess\Enums\EntryAction;
+use Atendwa\IpAccess\Policies\AccessEntryPolicy;
+use Atendwa\IpAccess\Support\AddressPattern;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
@@ -25,9 +25,11 @@ use InvalidArgumentException;
  * @property string|null $label
  * @property Carbon|null $expires_at
  */
-#[UsePolicy(IpAddressWhitelistPolicy::class)]
-class IpAddressWhitelist extends Model
+#[UsePolicy(AccessEntryPolicy::class)]
+class AccessEntry extends Model
 {
+    protected $table = 'ip_access_entries';
+
     protected $fillable = ['ip_addresses', 'expires_at', 'user_id', 'action', 'label'];
 
     protected $attributes = ['action' => EntryAction::Allow->value];

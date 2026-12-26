@@ -2,39 +2,41 @@
 
 declare(strict_types=1);
 
-namespace Atendwa\Whitelist\Policies;
+namespace Atendwa\IpAccess\Policies;
 
 use Illuminate\Contracts\Auth\Access\Authorizable;
 
-class IpAddressWhitelistPolicy
+abstract class PermissionPolicy
 {
     public function viewAny(Authorizable $user): bool
     {
-        return $user->can('ViewAny:IpAddressWhitelist');
+        return $user->can('ViewAny:' . $this->subject());
     }
 
     public function view(Authorizable $user): bool
     {
-        return $user->can('View:IpAddressWhitelist');
+        return $user->can('View:' . $this->subject());
     }
 
     public function create(Authorizable $user): bool
     {
-        return $user->can('Create:IpAddressWhitelist');
+        return $user->can('Create:' . $this->subject());
     }
 
     public function update(Authorizable $user): bool
     {
-        return $user->can('Update:IpAddressWhitelist');
+        return $user->can('Update:' . $this->subject());
     }
 
     public function delete(Authorizable $user): bool
     {
-        return $user->can('Delete:IpAddressWhitelist');
+        return $user->can('Delete:' . $this->subject());
     }
 
     public function deleteAny(Authorizable $user): bool
     {
-        return $user->can('DeleteAny:IpAddressWhitelist');
+        return $user->can('DeleteAny:' . $this->subject());
     }
+
+    abstract protected function subject(): string;
 }

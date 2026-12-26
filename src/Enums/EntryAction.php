@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Atendwa\Whitelist\Enums;
+namespace Atendwa\IpAccess\Enums;
 
 enum EntryAction: string
 {
-    case Allow = 'whitelist';
-    case Block = 'blacklist';
+    case Allow = 'allow';
+    case Block = 'block';
 
     public function label(): string
     {

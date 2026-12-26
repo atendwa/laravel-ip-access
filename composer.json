@@ -1,6 +1,6 @@
 {
-    "name": "atendwa/whitelist",
-    "description": "Restrict a Laravel application or single routes to approved IP addresses, subnets, ranges and devices, with an optional Filament screen.",
+    "name": "atendwa/laravel-ip-access",
+    "description": "Lets only approved IP addresses, networks and browsers reach a Laravel application, or single routes of it. With optional Filament screens.",
     "type": "library",
     "keywords": [
         "laravel",
@@ -14,7 +14,7 @@
         "filament",
         "filament-plugin"
     ],
-    "homepage": "https://github.com/atendwa/whitelist",
+    "homepage": "https://github.com/atendwa/laravel-ip-access",
     "license": "MIT",
     "authors": [
         {
@@ -46,28 +46,28 @@
         "rector/rector": "^2.9.2"
     },
     "suggest": {
-        "filament/filament": "Version 5 adds a screen to manage the whitelist from a panel."
+        "filament/filament": "Version 5 adds a screen to manage the addresses from a panel."
     },
     "conflict": {
         "filament/filament": "<5.0"
     },
     "autoload": {
         "psr-4": {
-            "Atendwa\\Whitelist\\": "src/"
+            "Atendwa\\IpAccess\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Atendwa\\Whitelist\\Tests\\": "tests/"
+            "Atendwa\\IpAccess\\Tests\\": "tests/"
         }
     },
     "extra": {
         "laravel": {
             "providers": [
-                "Atendwa\\Whitelist\\Providers\\WhitelistServiceProvider"
+                "Atendwa\\IpAccess\\Providers\\IpAccessServiceProvider"
             ],
             "aliases": {
-                "Whitelist": "Atendwa\\Whitelist\\Facade\\Whitelist"
+                "IpAccess": "Atendwa\\IpAccess\\Facades\\IpAccess"
             }
         }
     },

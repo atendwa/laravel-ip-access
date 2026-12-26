@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Atendwa\Whitelist\Console\Commands;
+namespace Atendwa\IpAccess\Console\Commands;
 
-use Atendwa\Whitelist\Enums\EntryAction;
-use Atendwa\Whitelist\Models\IpAddressWhitelist;
+use Atendwa\IpAccess\Enums\EntryAction;
+use Atendwa\IpAccess\Models\AccessEntry;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 
 final class AddEntryCommand extends Command
 {
-    protected $signature = 'whitelist:add
+    protected $signature = 'ip-access:add
         {addresses* : IP addresses, subnets, ranges, wildcards, MAC addresses or groups}
         {--block : Block the addresses instead of allowing them}
         {--label= : What the entry is for}
@@ -26,7 +26,7 @@ final class AddEntryCommand extends Command
         $until = $this->option('until');
 
         try {
-            $entry = IpAddressWhitelist::query()->create([
+            $entry = AccessEntry::query()->create([
                 'action' => $this->option('block') ? EntryAction::Block : EntryAction::Allow,
                 'expires_at' => is_string($until) && filled($until) ? Carbon::parse($until) : null,
                 'ip_addresses' => $this->argument('addresses'),

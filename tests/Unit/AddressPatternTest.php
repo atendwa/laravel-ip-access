@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Atendwa\Whitelist\Exceptions\InvalidAddressPattern;
-use Atendwa\Whitelist\Support\AddressPattern;
-use Atendwa\Whitelist\Support\MacAddressResolver;
+use Atendwa\IpAccess\Exceptions\InvalidAddressPattern;
+use Atendwa\IpAccess\Support\AddressPattern;
+use Atendwa\IpAccess\Support\MacAddressResolver;
 
 function matchesAddress(string $pattern, string $ip): bool
 {

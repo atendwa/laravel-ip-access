@@ -1,13 +1,15 @@
 {
-  "title": "Whitelist documentation",
-  "slug": "whitelist",
+  "title": "IP Access",
+  "slug": "laravel-ip-access",
   "mode": "documentation",
+  "type": "package",
+  "public": true,
   "summary": "How a request is allowed or denied, and what to know before you change that.",
   "color": "teal",
-  "source": ["src", "config", "database", "tests", "composer.json", "README.md"],
+  "source": ["src", "config", "database", "routes", "resources", "tests", "composer.json", "README.md"],
   "reader_knows": ["laravel", "filament"],
   "parts": [
     { "title": "Start here", "chapters": ["what-it-is", "from-request-to-answer"] },
-    { "title": "Before you change something", "chapters": ["addresses", "traps", "releasing"] }
+    { "title": "Before you change something", "chapters": ["addresses", "trusted-browsers", "traps", "releasing"] }
   ]
 }
