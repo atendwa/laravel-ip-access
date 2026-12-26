@@ -20,6 +20,10 @@
     }
   },
   "traps": {
+    "src/Filament/Concerns/HasWhitelistNavigation.php#HasWhitelistNavigation.registerRoutes": {
+      "hash": "82f4c2d5f0986cd8",
+      "code": "    public static function registerRoutes(\n        Panel $panel,\n        ?Closure $registerPageRoutes = null,\n        ?ResourceConfiguration $configuration = null,\n    ): void {\n        WhitelistPlugin::whileOn($panel, function () use ($panel, $registerPageRoutes, $configuration): void {\n            parent::registerRoutes($panel, $registerPageRoutes, $configuration);\n        });\n    }"
+    },
     "src/Providers/WhitelistServiceProvider.php#WhitelistServiceProvider.boot": {
       "hash": "95fed18785670d1d",
       "code": "    public function boot(Router $router): void\n    {\n        $router->aliasMiddleware('whitelisted', AllowWhitelistedIps::class);\n\n        when(class_exists(Livewire::class), fn () => Livewire::addPersistentMiddleware([AllowWhitelistedIps::class]));\n\n        when(config('whitelist.database'), fn () => $this->loadMigrationsFrom(__DIR__ . '/../../database/migrations'));\n\n        when(DeviceCookie::isEnabled(), $this->registerDevices(...));\n\n        when($this->app->runningInConsole(), $this->registerForConsole(...));\n    }"

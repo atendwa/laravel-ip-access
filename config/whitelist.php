@@ -34,9 +34,26 @@ return [
     ],
 
     'resource' => [
+        'navigation' => true,
         'cluster' => null,
         'group' => null,
-        'sort' => 0,
+        'parent_item' => null,
+        'sort' => null,
+        'label' => null,
         'icon' => 'heroicon-o-globe-europe-africa',
+        'active_icon' => null,
+        'slug' => null,
+    ],
+
+    'device_resource' => [
+        'navigation' => null,
+        'cluster' => null,
+        'group' => null,
+        'parent_item' => null,
+        'sort' => null,
+        'label' => null,
+        'icon' => 'heroicon-o-device-phone-mobile',
+        'active_icon' => null,
+        'slug' => null,
     ],
 ];

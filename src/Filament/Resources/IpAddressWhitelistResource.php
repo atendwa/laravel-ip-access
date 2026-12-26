@@ -33,17 +33,11 @@ final class IpAddressWhitelistResource extends Resource
 
     protected static ?string $pluralModelLabel = 'whitelist entries';
 
-    protected static ?string $navigationLabel = 'Whitelist';
-
     protected static ?string $slug = 'whitelist';
 
     protected static bool $isScopedToTenant = false;
 
-    #[Override]
-    public static function getNavigationIcon(): string
-    {
-        return config()->string('whitelist.resource.icon');
-    }
+    protected static string $defaultNavigationLabel = 'Whitelist';
 
     #[Override]
     public static function form(Schema $schema): Schema
@@ -106,6 +100,11 @@ final class IpAddressWhitelistResource extends Resource
         return [
             'index' => ManageIpAddressWhitelists::route('/'),
         ];
+    }
+
+    protected static function configKey(): string
+    {
+        return 'resource';
     }
 
     private static function userTitle(): string

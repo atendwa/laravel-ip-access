@@ -6,6 +6,7 @@ namespace Atendwa\Whitelist\Tests;
 
 use Atendwa\Whitelist\Providers\WhitelistServiceProvider;
 use Atendwa\Whitelist\Support\MacAddressResolver;
+use Atendwa\Whitelist\Tests\Fixtures\PlacedPanel;
 use Atendwa\Whitelist\Tests\Fixtures\TestPanel;
 use Atendwa\Whitelist\Tests\Fixtures\User;
 use BladeUI\Heroicons\BladeHeroiconsServiceProvider;
@@ -69,6 +70,7 @@ abstract class TestCase extends Orchestra
             WidgetsServiceProvider::class,
             TablesServiceProvider::class,
             FormsServiceProvider::class,
+            PlacedPanel::class,
             TestPanel::class,
         ];
     }

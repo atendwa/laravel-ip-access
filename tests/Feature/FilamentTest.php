@@ -8,7 +8,6 @@ use Atendwa\Whitelist\Filament\Resources\IpAddressWhitelistResource\Pages\Manage
 use Atendwa\Whitelist\Filament\Resources\TrustedDeviceResource\Pages\ManageTrustedDevices;
 use Atendwa\Whitelist\Models\IpAddressWhitelist;
 use Atendwa\Whitelist\Models\TrustedDevice;
-use Atendwa\Whitelist\Tests\Fixtures\OfficeCluster;
 use Atendwa\Whitelist\Tests\Fixtures\User;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -103,18 +102,6 @@ it('edits and deletes an entry', function (): void {
     $page->callAction(TestAction::make(DeleteAction::class)->table($entry));
 
     expect(IpAddressWhitelist::query()->count())->toBe(0);
-});
-
-it('takes its place in the navigation from the config', function (): void {
-    expect(IpAddressWhitelistResource::getNavigationIcon())->toBe('heroicon-o-globe-europe-africa')
-        ->and(IpAddressWhitelistResource::getNavigationGroup())->toBeNull()
-        ->and(IpAddressWhitelistResource::getCluster())->toBeNull();
-
-    config()->set('whitelist.resource', ['group' => 'Security', 'sort' => 5, 'cluster' => OfficeCluster::class]);
-
-    expect(IpAddressWhitelistResource::getCluster())->toBe(OfficeCluster::class)
-        ->and(IpAddressWhitelistResource::getNavigationGroup())->toBe('Security')
-        ->and(IpAddressWhitelistResource::getNavigationSort())->toBe(5);
 });
 
 it('gives a link for a new device and stops trusting it', function (): void {
