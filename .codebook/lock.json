@@ -1,0 +1,32 @@
+{
+  "addresses": {
+    "src/Support/AddressPattern.php#AddressPattern.GROUPS": {
+      "hash": "da52fc5132831d35",
+      "code": "    public const array GROUPS = [\n        'private' => ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', 'fc00::/7'],\n        'loopback' => ['127.0.0.0/8', '::1/128'],\n    ];"
+    },
+    "src/Support/AddressPattern.php#AddressPattern.isValid": {
+      "hash": "b4423b00aa7ffa76",
+      "code": "    private function isValid(): bool\n    {\n        return match (true) {\n            array_key_exists($this->value, self::GROUPS), $this->isMac() => true,\n            $this->isWildcard() => $this->isValidWildcard(),\n            $this->isRange() => $this->isValidRange(),\n            str_contains($this->value, '/') => $this->isValidSubnet(),\n            default => self::isIp($this->value),\n        };\n    }"
+    },
+    "src/Support/MacAddressResolver.php#MacAddressResolver.find": {
+      "hash": "a3fe2ef9a5e89048",
+      "code": "    public function find(string $ip): ?string\n    {\n        $table = is_readable($this->table) ? (string) file_get_contents($this->table) : '';\n        $row = '/^' . preg_quote($ip, '/') . '\\s+\\S+\\s+(?<flags>0x\\d+)\\s+(?<mac>[0-9a-f:]{17})\\s/mi';\n\n        if (preg_match($row, $table, $match) !== 1 || (intval($match['flags'], 16) & self::COMPLETE) === 0) {\n            return null;\n        }\n\n        return mb_strtolower($match['mac']);\n    }"
+    }
+  },
+  "from-request-to-answer": {
+    "src/Whitelist.php#Whitelist.decide": {
+      "hash": "05170fbd9e31cdbf",
+      "code": "    /**\n     * @param  array<array-key, string>  $only\n     *\n     * @throws InvalidAddressPattern\n     */\n    public function decide(string $ip, int|string|null $userId = null, array $only = []): Decision\n    {\n        $ip = AddressPattern::normaliseIp($ip);\n        $entries = $this->entries($userId);\n        $blockedBy = $this->firstMatch($this->patterns(EntryAction::Block, $entries), $ip);\n\n        if (filled($blockedBy)) {\n            return new Decision(isAllowed: false, pattern: $blockedBy);\n        }\n\n        $allowed = blank($only) ? $this->patterns(EntryAction::Allow, $entries) : collect($only);\n        $allowedBy = $this->firstMatch($allowed, $ip);\n\n        return new Decision(filled($allowedBy), $allowedBy);\n    }"
+    }
+  },
+  "traps": {
+    "src/Providers/WhitelistServiceProvider.php#WhitelistServiceProvider.boot": {
+      "hash": "4e355cd0e7515ca8",
+      "code": "    public function boot(Router $router): void\n    {\n        $router->aliasMiddleware('whitelisted', AllowWhitelistedIps::class);\n\n        when(class_exists(Livewire::class), fn () => Livewire::addPersistentMiddleware([AllowWhitelistedIps::class]));\n\n        when(config('whitelist.database'), fn () => $this->loadMigrationsFrom(__DIR__ . '/../../database/migrations'));\n\n        when($this->app->runningInConsole(), $this->registerForConsole(...));\n    }"
+    },
+    "src/Whitelist.php#Whitelist.userId": {
+      "hash": "d762b1fc109dae14",
+      "code": "    private function userId(Request $request): int|string|null\n    {\n        $user = $request->user();\n        $model = config('auth.providers.users.model');\n\n        if (! is_string($model) || ! $user instanceof $model) {\n            return null;\n        }\n\n        $id = $user->getAuthIdentifier();\n\n        return is_int($id) || is_string($id) ? $id : null;\n    }"
+    }
+  }
+}

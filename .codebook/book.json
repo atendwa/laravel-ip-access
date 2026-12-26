@@ -1,0 +1,13 @@
+{
+  "title": "Whitelist documentation",
+  "slug": "whitelist",
+  "mode": "documentation",
+  "summary": "How a request is allowed or denied, and what to know before you change that.",
+  "color": "teal",
+  "source": ["src", "config", "database", "tests", "composer.json", "README.md"],
+  "reader_knows": ["laravel", "filament"],
+  "parts": [
+    { "title": "Start here", "chapters": ["what-it-is", "from-request-to-answer"] },
+    { "title": "Before you change something", "chapters": ["addresses", "traps", "releasing"] }
+  ]
+}
