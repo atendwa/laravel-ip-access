@@ -43,6 +43,7 @@ it('trusts a browser that opened its link, on any network', function (): void {
     $link = newDeviceLink();
 
     get($link)->assertOk()->assertSee('Ann, laptop')->assertHeader('Referrer-Policy', 'no-referrer');
+    expect(get($link)->headers->get('Cache-Control'))->toContain('no-store');
 
     $cookie = post($link)->assertRedirect('/')->getCookie(DeviceCookie::NAME, decrypt: false);
     $token = (string) $cookie?->getValue();
@@ -57,6 +58,22 @@ it('sends the cookie over HTTPS only when the page was', function (): void {
     $link = Str::replaceFirst('http://', 'https://', newDeviceLink());
 
     expect(post($link)->getCookie(DeviceCookie::NAME, decrypt: false)?->isSecure())->toBeTrue();
+});
+
+it('keeps the cookie as many days as the device is trusted', function (): void {
+    config()->set('ip-access.devices.days', 30);
+    $this->travelTo('2026-03-01 12:00:00');
+
+    $cookie = post(newDeviceLink())->getCookie(DeviceCookie::NAME, decrypt: false);
+
+    expect($cookie?->getExpiresTime())->toBe(strtotime('2026-03-31 12:00:00 UTC'))
+        ->and(TrustedDevice::query()->sole()->expires_at?->toDateTimeString())->toBe('2026-03-31 12:00:00');
+});
+
+it('shows the name of a device as plain text', function (): void {
+    get(app(CreateDeviceLink::class)->execute('<img src=x onerror=alert(1)>'))
+        ->assertSee('<img src=x onerror=alert(1)>')
+        ->assertDontSee('<img src=x', escape: false);
 });
 
 it('opens the link when the whole application is guarded', function (): void {
@@ -81,9 +98,13 @@ it('accepts a link once', function (): void {
 });
 
 it('refuses a link that is too old', function (): void {
+    $this->freezeSecond();
     $link = newDeviceLink();
-    $this->travel(16)->minutes();
 
+    $this->travel(899)->seconds();
+    get($link)->assertOk();
+
+    $this->travel(1)->seconds();
     get($link)->assertNotFound();
     post($link)->assertNotFound();
 
