@@ -42,12 +42,12 @@ it('asks one permission for each ability', function (string $ability, string $pe
 
     expect(Gate::forUser($user)->allows($ability, $entry))->toBeTrue();
 })->with([
-    ['deleteAny', 'DeleteAny'],
-    ['viewAny', 'ViewAny'],
-    ['create', 'Create'],
-    ['update', 'Update'],
-    ['delete', 'Delete'],
-    ['view', 'View'],
+    'delete any' => ['deleteAny', 'DeleteAny'],
+    'view any' => ['viewAny', 'ViewAny'],
+    'create' => ['create', 'Create'],
+    'update' => ['update', 'Update'],
+    'delete' => ['delete', 'Delete'],
+    'view' => ['view', 'View'],
 ]);
 
 it('lists the entries', function (): void {
