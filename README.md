@@ -11,6 +11,12 @@
 Lets only approved IP addresses, networks and browsers reach a Laravel application, or single routes of it. With optional Filament
 screens.
 
+<img class="filament-hidden" src="https://raw.githubusercontent.com/atendwa/laravel-ip-access/develop/art/cover.jpg" alt="IP Access for Laravel and Filament">
+
+![The addresses that are allowed and blocked](https://raw.githubusercontent.com/atendwa/laravel-ip-access/develop/art/addresses.jpg)
+
+![Allowing an address](https://raw.githubusercontent.com/atendwa/laravel-ip-access/develop/art/create.jpg)
+
 ## Requirements
 
 - PHP 8.3 or newer

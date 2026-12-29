@@ -15,6 +15,10 @@
         "filament-plugin"
     ],
     "homepage": "https://github.com/atendwa/laravel-ip-access",
+    "support": {
+        "issues": "https://github.com/atendwa/laravel-ip-access/issues",
+        "source": "https://github.com/atendwa/laravel-ip-access"
+    },
     "license": "MIT",
     "authors": [
         {
